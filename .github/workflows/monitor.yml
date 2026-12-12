@@ -1,0 +1,56 @@
+# Monitoreo semanal (cap. 4, 4.3.5.5 Observabilidad; ADR-0007). Sin uso de QPU:
+# solo lee la configuración y calibración actual de los equipos y transpila contra ella.
+name: monitor
+
+on:
+  schedule:
+    - cron: "0 13 * * 1"   # lunes 13:00 UTC = 08:00 en Lima
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: write
+
+env:
+  PYTHON_VERSION: "3.12"
+
+jobs:
+  deriva:
+    name: Deriva frente a la calibración actual de fez, kingston y marrakesh
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      IBM_QUANTUM_TOKEN: ${{ secrets.IBM_QUANTUM_TOKEN }}
+      IBM_QUANTUM_INSTANCE: ${{ secrets.IBM_QUANTUM_INSTANCE }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+          cache-dependency-path: requirements*.txt
+      - run: pip install -r requirements.txt
+      - name: Deriva contra perfiles guardados (cambios de software)
+        run: python -m hqdevops deriva --escala release --salida "monitoreo/$(date -u +%Y%m%d)_fake.json"
+      - name: Deriva contra la configuración real (cambios de calibración)
+        id: real
+        continue-on-error: true
+        run: |
+          if [ -z "$IBM_QUANTUM_TOKEN" ]; then echo "Sin secrets: se omite"; exit 0; fi
+          python -m hqdevops deriva --escala release --real --salida "monitoreo/$(date -u +%Y%m%d)_real.json"
+      - name: Versionar el monitoreo en main
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add monitoreo/
+          git commit -m "Monitoreo de deriva $(date -u +%F) [skip ci]" || echo "sin cambios"
+          git push origin HEAD:main
+      - name: Relanzar ci para reconstruir el panel
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run ci.yml --ref main
+      - name: Alertar si la deriva real superó el umbral de fallo
+        if: steps.real.outcome == 'failure'
+        run: |
+          echo "::error::La deriva frente a la calibración real supera +25 % (ver monitoreo/)."
+          exit 1

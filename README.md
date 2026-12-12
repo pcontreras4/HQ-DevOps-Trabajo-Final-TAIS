@@ -15,19 +15,42 @@ Trabajo final del curso **Tópicos Avanzados de Ingeniería de Software**. Imple
 | Fase | Contenido | Estado |
 |---|---|---|
 | 1 | Requisitos, arquitectura, ADR, matriz cap. 4 ↔ DevOps, caso de estudio | Completa |
-| 2 | Núcleo QAOA/MaxCut | Pendiente |
-| 3 | Selector de backend y transpilación | Pendiente |
-| 4 | Pruebas | Pendiente |
-| 5 | API REST, Docker, panel web y CI/CD completo | Pendiente |
-| 6 | Resultados y anexos | Pendiente |
+| 2 | Núcleo QAOA/MaxCut | Completa |
+| 3 | Selector de backend, transpilación, deriva y mitigación M3 | Completa |
+| 4 | Pruebas (80, incluida la trazabilidad automática) | Completa |
+| 5 | API REST, Docker, panel web y CI/CD (3 workflows) | Completa |
+| 6 | Resultados en hardware real y anexos | En curso |
 
 ## Documentación
 
 1. [Requisitos medibles](docs/01_requisitos.md) (cap. 4, 4.3.2.1)
 2. [Arquitectura y diseño](docs/02_arquitectura.md) (4.3.2.3)
 3. [Matriz de trazabilidad cap. 4 ↔ pipeline](docs/03_trazabilidad_cap4_devops.md): las 27 fases del capítulo con su etapa, artefacto, job y evidencia
-4. [Registro de decisiones (ADR)](docs/adr/README.md)
-5. [Referencias](docs/referencias.md)
+4. [Implementación, pruebas y despliegue](docs/04_implementacion.md) (mediciones, estrategia de pruebas, pipeline)
+5. [Registro de decisiones (ADR)](docs/adr/README.md)
+6. [Referencias](docs/referencias.md)
+
+## Uso rápido
+
+```bash
+# Con Docker (API + panel en http://localhost:8000)
+docker compose up --build
+
+# Sin Docker (Python 3.12)
+python3.12 -m venv .venv && source .venv/bin/activate
+pip install -r requirements-dev.txt
+pytest -m "not lento"                       # 79 pruebas rápidas
+python -m hqdevops ejecutar --escala ci     # flujo E1–E9 con puertas de calidad
+uvicorn api.main:app --port 8000            # API (documentación en /docs) y panel en /panel/
+```
+
+## Pipeline
+
+| Evento | Workflow | Qué hace | QPU |
+|---|---|---|---|
+| Cada push / PR | `ci.yml` | Lint, datos, secretos, pruebas, QAOA 5 y 10 nodos, deriva 18 qubits, Docker, panel | No |
+| Tag `v*` | `release.yml` | Suite completa, ensayo con ruido y **QAOA 18 nodos en IBM real** con M3; Release con evidencias | Sí (tope 60 s) |
+| Lunes 08:00 Lima | `monitor.yml` | Deriva frente a la calibración real de los 3 equipos | No |
 
 ## Verificar el caso de estudio
 

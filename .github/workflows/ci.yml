@@ -1,5 +1,5 @@
-# Workflow por commit (ADR-0003). Fase 1: solo verifica la integridad del caso de estudio.
-# Las fases 2 a 5 añaden pruebas, QAOA en simulador, selector, deriva y Docker.
+# Workflow por commit (ADR-0003): sin uso de QPU.
+# Etapas: calidad -> escalas CI y demo en simulador -> deriva -> Docker -> panel.
 name: ci
 
 on:
@@ -11,16 +11,177 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  PYTHON_VERSION: "3.12"
+
 jobs:
-  verificar-caso:
-    name: Verificar caso de estudio (RNF-06)
+  calidad:
+    name: Calidad (lint, datos, secretos, pruebas)
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
         with:
-          python-version: "3.12"
-      - name: Regenerar data/ y comparar byte a byte
-        run: python scripts/generar_caso.py --verificar
-      - name: Comprobar sumas SHA-256
-        run: sha256sum --check data/SHA256SUMS
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+          cache-dependency-path: requirements*.txt
+      - run: pip install -r requirements-dev.txt
+      - name: Lint (ruff)
+        run: ruff check .
+      - name: Caso de estudio reproducible byte a byte (RNF-06)
+        run: |
+          python scripts/generar_caso.py --verificar
+          sha256sum --check data/SHA256SUMS
+      - name: Escaneo de secretos (RNF-07)
+        run: python scripts/escanear_secretos.py
+      - name: Pruebas unitarias, estadísticas, de integración y de trazabilidad
+        run: pytest -m "not lento" --cov=hqdevops --cov=api --cov-report=term --cov-report=xml --junitxml=reportes/pytest.xml
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: reportes-pruebas
+          path: |
+            reportes/
+            coverage.xml
+
+  escala-ci:
+    name: QAOA 5 nodos · simulador ideal (puertas RNF-01)
+    needs: calidad
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+          cache-dependency-path: requirements*.txt
+      - run: pip install -r requirements.txt
+      - name: Ejecutar flujo E1..E9 y aplicar puertas de calidad
+        run: python -m hqdevops ejecutar --escala ci --salida evidencias/ci-run
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: evidencia-ci
+          path: evidencias/ci-run/
+
+  escala-demo:
+    name: QAOA 10 nodos · ruido de equipos Heron + M3
+    needs: calidad
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+          cache-dependency-path: requirements*.txt
+      - run: pip install -r requirements-dev.txt
+      - name: Ejecutar flujo con selector, ruido simulado y mitigación
+        run: python -m hqdevops ejecutar --escala demo --salida evidencias/ci-run
+      - name: Prueba lenta de integración con ruido
+        run: pytest -m lento
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: evidencia-demo
+          path: evidencias/ci-run/
+
+  deriva:
+    name: Deriva de transpilación 18 qubits (ADR-0007)
+    needs: calidad
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+          cache-dependency-path: requirements*.txt
+      - run: pip install -r requirements.txt
+      - name: Transpilar para fez, kingston y marrakesh y comparar con la línea base
+        run: python -m hqdevops deriva --escala release --salida reportes/deriva_release.json
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: deriva-release
+          path: reportes/
+
+  docker:
+    name: Imagen Docker y prueba de humo (RNF-08)
+    needs: calidad
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - name: Construir imagen
+        run: docker build -t hq-devops:${{ github.sha }} .
+      - name: Levantar con docker compose y consultar la API
+        run: |
+          docker compose up -d --build
+          for i in $(seq 1 30); do curl -fsS http://localhost:8000/api/salud && break; sleep 2; done
+          curl -fsS http://localhost:8000/api/casos | python3 -m json.tool
+          curl -fsS http://localhost:8000/api/trazabilidad > /dev/null
+          curl -fsS http://localhost:8000/panel/ | grep -q "HQ-DevOps"
+          curl -fsS -X POST -H "Content-Type: application/json" -d '{"escala":"ci"}' http://localhost:8000/api/ejecuciones | python3 -m json.tool
+      - name: La imagen no contiene secretos de IBM
+        run: |
+          ! docker run --rm hq-devops:${{ github.sha }} env | grep -E "IBM_QUANTUM_(TOKEN|INSTANCE)="
+      - name: Registro del contenedor
+        if: always()
+        run: |
+          docker compose logs --no-color | tail -50
+          docker compose down
+
+  panel:
+    name: Panel estático con las evidencias
+    needs: [escala-ci, escala-demo, deriva]
+    if: always() && needs.escala-ci.result == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+          cache-dependency-path: requirements*.txt
+      - run: pip install -r requirements.txt
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: evidencia-*
+          path: evidencias/ci-run
+          merge-multiple: true
+      - name: Construir sitio (evidencias versionadas + las de esta ejecución)
+        run: python scripts/construir_panel.py --salida sitio --evidencias evidencias
+      - uses: actions/upload-artifact@v7
+        with:
+          name: panel-estatico
+          path: sitio/
+      - uses: actions/upload-pages-artifact@v5
+        if: github.ref == 'refs/heads/main'
+        with:
+          path: sitio/
+
+  publicar-panel:
+    name: Publicar panel en GitHub Pages (si está habilitado)
+    needs: panel
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.despliegue.outputs.page_url }}
+    steps:
+      - id: despliegue
+        uses: actions/deploy-pages@v5

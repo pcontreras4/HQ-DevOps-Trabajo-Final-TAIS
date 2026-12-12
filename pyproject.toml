@@ -1,0 +1,27 @@
+[project]
+name = "hqdevops"
+version = "0.2.0"
+description = "Ciclo de vida DevOps para una aplicación híbrida clásico-cuántica (QAOA/MaxCut)"
+requires-python = ">=3.12,<3.13"
+readme = "README.md"
+
+[tool.setuptools]
+packages = ["hqdevops", "api"]
+
+[tool.setuptools.package-data]
+hqdevops = ["esquema_evidencia.json"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = [
+    "lento: pruebas de más de 30 s (simulación con ruido); se excluyen con -m 'not lento'",
+]
+filterwarnings = ["ignore::DeprecationWarning", "ignore::UserWarning"]
+
+[tool.ruff]
+line-length = 110
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP"]
+ignore = ["E501"]

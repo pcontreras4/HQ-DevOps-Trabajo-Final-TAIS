@@ -14,7 +14,6 @@ build/
 # Secretos: nunca versionar credenciales de IBM Quantum (ADR-0008, RNF-07)
 .env
 .env.*
-!.env.ejemplo
 qiskit-ibm.json
 
 # Sistema

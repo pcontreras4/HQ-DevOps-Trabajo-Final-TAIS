@@ -1,0 +1,88 @@
+{
+  "generada_utc": "2026-12-12T08:07:08Z",
+  "motivo": "Línea base inicial (fase 3) con qiskit 2.6.3, nivel 3, semillas fijas",
+  "qiskit": "2.6.3",
+  "qiskit-ibm-runtime": "0.52.1",
+  "nivel_optimizacion": 3,
+  "semillas": [
+    11,
+    23,
+    37,
+    41,
+    53
+  ],
+  "entradas": {
+    "ci|fake_fez": {
+      "profundidad": 53,
+      "profundidad_2q": 14,
+      "compuertas_2q": 19,
+      "compuertas_total": 98,
+      "esp": 0.9087339626954495,
+      "ancho": 5
+    },
+    "ci|fake_kingston": {
+      "profundidad": 54,
+      "profundidad_2q": 14,
+      "compuertas_2q": 19,
+      "compuertas_total": 99,
+      "esp": 0.9246410836713373,
+      "ancho": 5
+    },
+    "ci|fake_marrakesh": {
+      "profundidad": 54,
+      "profundidad_2q": 14,
+      "compuertas_2q": 19,
+      "compuertas_total": 99,
+      "esp": 0.9348360620598124,
+      "ancho": 5
+    },
+    "demo|fake_fez": {
+      "profundidad": 93,
+      "profundidad_2q": 28,
+      "compuertas_2q": 47,
+      "compuertas_total": 223,
+      "esp": 0.7977790636794891,
+      "ancho": 10
+    },
+    "demo|fake_kingston": {
+      "profundidad": 93,
+      "profundidad_2q": 28,
+      "compuertas_2q": 47,
+      "compuertas_total": 223,
+      "esp": 0.8152865904136661,
+      "ancho": 10
+    },
+    "demo|fake_marrakesh": {
+      "profundidad": 93,
+      "profundidad_2q": 28,
+      "compuertas_2q": 47,
+      "compuertas_total": 223,
+      "esp": 0.8252306367436484,
+      "ancho": 10
+    },
+    "release|fake_fez": {
+      "profundidad": 150,
+      "profundidad_2q": 49,
+      "compuertas_2q": 96,
+      "compuertas_total": 451,
+      "esp": 0.608229019023706,
+      "ancho": 18
+    },
+    "release|fake_kingston": {
+      "profundidad": 146,
+      "profundidad_2q": 49,
+      "compuertas_2q": 96,
+      "compuertas_total": 441,
+      "esp": 0.6659346778469939,
+      "ancho": 18
+    },
+    "release|fake_marrakesh": {
+      "profundidad": 150,
+      "profundidad_2q": 49,
+      "compuertas_2q": 96,
+      "compuertas_total": 448,
+      "esp": 0.6497892935111093,
+      "ancho": 18
+    }
+  }
+}

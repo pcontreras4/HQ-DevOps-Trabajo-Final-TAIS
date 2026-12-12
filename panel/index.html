@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HQ-DevOps · Panel</title>
+<link rel="stylesheet" href="estilos.css">
+</head>
+<body>
+<div class="viz-root">
+  <header>
+    <div>
+      <h1>HQ-DevOps</h1>
+      <p class="sub">Asignación de 2 canales a antenas en Miraflores (QAOA / MaxCut) · ciclo de vida del cap. 4 (Weder et al., 2022)</p>
+    </div>
+    <div class="controles" role="group" aria-label="Escala">
+      <span class="etq">Escala</span>
+      <button data-escala="ci" aria-pressed="true">CI · 5 antenas</button>
+      <button data-escala="demo" aria-pressed="false">Demo · 10</button>
+      <button data-escala="release" aria-pressed="false">Release · 18</button>
+    </div>
+  </header>
+
+  <section id="cabecera" class="franja" aria-live="polite"></section>
+
+  <section class="fila">
+    <figure class="tarjeta grafo">
+      <figcaption>
+        <h2>Asignación de canales</h2>
+        <p class="sub">Mejor asignación muestreada. Línea discontinua roja: interferencia (antenas vecinas en el mismo canal).</p>
+      </figcaption>
+      <div id="leyenda" class="leyenda"></div>
+      <svg id="mapa" role="img" aria-label="Grafo de antenas coloreado por canal"></svg>
+      <div id="tooltip" class="tooltip" hidden></div>
+    </figure>
+    <div class="tarjeta kpis" id="kpis"></div>
+  </section>
+
+  <section class="tarjeta">
+    <h2>Etapas DevOps ↔ fases del capítulo 4</h2>
+    <p class="sub">Cada etapa del flujo E1–E9 con su fase del ciclo de vida, su decisión (ADR) y la evidencia que dejó en esta ejecución.</p>
+    <div class="tabla-envoltura"><table id="etapas"></table></div>
+  </section>
+
+  <section class="tarjeta">
+    <h2>Selección de backend (estilo NISQ Analyzer)</h2>
+    <p class="sub">Filtro de factibilidad: ancho ≤ qubits y profundidad ≤ d_max. Orden: mayor probabilidad de éxito estimada (ESP).</p>
+    <div class="tabla-envoltura"><table id="selector"></table></div>
+  </section>
+
+  <section class="tarjeta">
+    <h2>Resultados por escala y backend</h2>
+    <p class="sub">Approximation ratio esperado ⟨C⟩ / C_max (última ejecución de cada combinación).</p>
+    <div class="tabla-envoltura"><table id="resultados"></table></div>
+  </section>
+
+  <section class="tarjeta">
+    <h2>Monitoreo: deriva de transpilación</h2>
+    <p class="sub">Comparación con la línea base versionada (ADR-0007): pasa ≤ +10 %, advierte ≤ +25 %, falla &gt; +25 %.</p>
+    <div class="tabla-envoltura"><table id="deriva"></table></div>
+  </section>
+
+  <footer id="pie" class="sub"></footer>
+</div>
+<script src="app.js"></script>
+</body>
+</html>

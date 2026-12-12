@@ -1,0 +1,14 @@
+# Modelo de topología ejecutable (cap. 4, 4.3.5.1) y despliegue (4.3.5.4).
+# La descripción con relaciones hostedOn / connectsTo / dependsOn está en deploy/topologia.yaml.
+services:
+  hqdevops:
+    build: .
+    image: hq-devops:local
+    container_name: hq-devops
+    ports:
+      - "8000:8000"
+    volumes:
+      # Las evidencias generadas desde la API se conservan fuera del contenedor.
+      - ./evidencias:/app/evidencias
+    restart: unless-stopped
+    # Sin credenciales de IBM: la API solo ejecuta en simulador (ADR-0003).

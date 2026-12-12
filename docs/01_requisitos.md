@@ -27,13 +27,13 @@ Un operador de telecomunicaciones debe asignar uno de dos canales de frecuencia 
 
 ## 1.3 Requisitos no funcionales
 
-Los valores marcados como "provisional" se fijarán con mediciones en la fase 2; el cambio quedará registrado en Git con su justificación.
+**Nota sobre RNF-01c (fijado en la fase 2 con mediciones).** El valor exacto del *approximation ratio* con los parámetros óptimos es 0,8706 (vector de estado). Con 4 000 *shots*, el desvío estándar del estimador es σ_C / (√4000 · C_max) ≈ 0,0023, de modo que el umbral 0,85 deja un margen de unos 9σ: solo falla si el circuito, el optimizador o el muestreo cambian de verdad, no por azar.
 
 | ID | Atributo | Requisito y métrica | Umbral | Dónde se verifica |
 |---|---|---|---|---|
 | RNF-01 | Corrección | En la escala CI (5 nodos, simulador ideal), la mejor asignación muestreada es un óptimo exacto | 100 % de las ejecuciones de CI | Puerta de calidad en CI |
 | RNF-01b | Corrección estadística | La distribución muestreada en simulador ideal es consistente con las probabilidades exactas del vector de estado (prueba χ² de bondad de ajuste) | No se rechaza H0 con α = 0,01 | Puerta de calidad en CI |
-| RNF-01c | Calidad de la solución | *Approximation ratio* esperado ⟨C⟩ / C_max en simulador ideal, p = 1 | ≥ 0,70 (provisional) | Puerta de calidad en CI |
+| RNF-01c | Calidad de la solución | *Approximation ratio* esperado ⟨C⟩ / C_max, estimado con 4 000 *shots* en simulador ideal, p = 1 | ≥ 0,85 (valor exacto medido: 0,8706; ver nota) | Puerta de calidad en CI |
 | RNF-02 | Costo | Uso de QPU por release | ≤ 60 s estimados y ≤ 2 trabajos (ADR-0003) | Guardia de política antes de enviar |
 | RNF-03 | Eficiencia del pipeline | Duración del workflow de CI por commit | ≤ 15 min en runner `ubuntu-latest` | Historial de GitHub Actions |
 | RNF-04 | Calidad del circuito | Deriva de profundidad y de compuertas de dos qubits respecto de la línea base | Pasa ≤ +10 %, advierte ≤ +25 %, falla > +25 % (ADR-0007) | Puerta de calidad en CI y monitoreo semanal |

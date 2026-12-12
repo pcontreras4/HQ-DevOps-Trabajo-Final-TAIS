@@ -1,0 +1,129 @@
+# Workflow de release (ADR-0003): el ÚNICO que usa hardware IBM real.
+# Se dispara con un tag v* (p. ej. git tag v1.0.0 && git push origin v1.0.0).
+name: release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      confirmar:
+        description: 'Escribe "usar-cuota" para ejecutar en hardware IBM real'
+        required: true
+
+permissions:
+  contents: write   # adjuntar evidencias a la Release y versionarlas en main
+  actions: write    # relanzar ci para reconstruir el panel
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+env:
+  PYTHON_VERSION: "3.12"
+
+jobs:
+  verificar:
+    name: Suite completa antes de gastar cuota
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+          cache-dependency-path: requirements*.txt
+      - run: pip install -r requirements-dev.txt
+      - run: ruff check .
+      - run: python scripts/generar_caso.py --verificar
+      - run: python scripts/escanear_secretos.py
+      - run: pytest
+      - name: Confirmación manual
+        if: github.event_name == 'workflow_dispatch' && inputs.confirmar != 'usar-cuota'
+        run: |
+          echo "::error::Ejecución manual sin confirmación: no se usa hardware."
+          exit 1
+
+  simulacro-18:
+    name: Ensayo 18 nodos con ruido simulado (comparación)
+    needs: verificar
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+          cache-dependency-path: requirements*.txt
+      - run: pip install -r requirements.txt
+      - run: python -m hqdevops ejecutar --escala release --simular-hardware --salida evidencias/release
+      - uses: actions/upload-artifact@v7
+        with:
+          name: evidencia-release-simulacro
+          path: evidencias/release/
+
+  hardware-18:
+    name: QAOA 18 nodos en hardware IBM real + M3
+    needs: verificar
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      IBM_QUANTUM_TOKEN: ${{ secrets.IBM_QUANTUM_TOKEN }}
+      IBM_QUANTUM_INSTANCE: ${{ secrets.IBM_QUANTUM_INSTANCE }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Comprobar que existen los secrets (sin mostrarlos)
+        run: |
+          if [ -z "$IBM_QUANTUM_TOKEN" ] || [ -z "$IBM_QUANTUM_INSTANCE" ]; then
+            echo "::error::Faltan los secrets IBM_QUANTUM_TOKEN / IBM_QUANTUM_INSTANCE"; exit 1
+          fi
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+          cache-dependency-path: requirements*.txt
+      - run: pip install -r requirements.txt
+      - name: Seleccionar equipo, aplicar política de cuota, ejecutar y mitigar
+        run: python -m hqdevops ejecutar --escala release --confirmar-hardware --salida evidencias/release
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: evidencia-release-hardware
+          path: evidencias/release/
+
+  publicar:
+    name: Release de GitHub y evidencias versionadas
+    needs: [simulacro-18, hardware-18]
+    if: always() && needs.hardware-18.result == 'success'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+          fetch-depth: 0
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: evidencia-release-*
+          path: evidencias/release
+          merge-multiple: true
+      - name: Versionar las evidencias en main
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add evidencias/release
+          git commit -m "Evidencias de release ${GITHUB_REF_NAME} (run ${GITHUB_RUN_ID}) [skip ci]" || echo "sin cambios"
+          git push origin main
+      - name: Crear Release con las evidencias adjuntas
+        if: startsWith(github.ref, 'refs/tags/')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" evidencias/release/*.json \
+            --title "HQ-DevOps $GITHUB_REF_NAME" \
+            --notes "Ejecución en hardware IBM real (escala release, 18 nodos) y ensayo con ruido simulado. Ejecución del pipeline: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+      - name: Relanzar ci para reconstruir el panel con estas evidencias
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run ci.yml --ref main

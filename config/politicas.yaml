@@ -1,0 +1,49 @@
+# Políticas de ejecución (cap. 4, 4.3.5.3 Especificación de políticas). ADR-0003.
+# Cambiar un valor de este archivo queda registrado en Git y debe justificarse en el commit.
+version: 1
+adr: docs/adr/0003-escalas-y-politica-de-ejecucion.md
+
+escalas:
+  ci:
+    modo: ideal              # simulador sin ruido
+    ejecutar_en: aer_ideal
+    candidatos: [fake_fez, fake_kingston, fake_marrakesh]
+    p: 1
+    shots: 4000
+    reinicios: 8
+    semilla: 2026
+  demo:
+    modo: ruido              # simulador con el modelo de ruido del backend elegido
+    ejecutar_en: seleccionado
+    candidatos: [fake_fez, fake_kingston, fake_marrakesh]
+    p: 1
+    shots: 4000
+    reinicios: 8
+    semilla: 2026
+  release:
+    modo: hardware           # QPU real, solo en tag v* (ver release.yml)
+    ejecutar_en: seleccionado
+    candidatos: [ibm_fez, ibm_kingston, ibm_marrakesh]
+    p: 1
+    shots: 4000
+    reinicios: 4
+    semilla: 2026
+
+cuota:
+  max_trabajos_qpu_por_release: 2      # circuito QAOA + calibración M3
+  max_shots_por_circuito: 4000
+  tope_qpu_s_por_release: 60
+  # Estimación conservadora del tiempo de QPU de un trabajo:
+  #   shots_totales * segundos_por_shot + sobrecosto_por_trabajo_s
+  segundos_por_shot: 0.001
+  sobrecosto_por_trabajo_s: 5
+
+puertas_calidad:
+  ci:                       # RNF-01, RNF-01b, RNF-01c
+    mejor_es_optimo: true
+    chi2_alfa: 0.01
+    ratio_esperado_min: 0.85
+  demo:
+    ratio_esperado_min: null   # solo se informa; con ruido no hay umbral fijo
+  release:
+    ratio_esperado_min: null

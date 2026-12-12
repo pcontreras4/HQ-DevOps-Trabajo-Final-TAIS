@@ -1,0 +1,12 @@
+# Dependencias de ejecución, versiones fijadas (reproducibilidad, RNF-06).
+# Python 3.12: mthree 3.0.0 publica ruedas hasta cp312.
+qiskit==2.6.3
+qiskit-aer==0.18.4
+qiskit-ibm-runtime==0.52.1
+mthree==3.0.0
+numpy==2.5.5
+scipy==1.18.1
+pyyaml==6.0.4
+jsonschema==4.26.0
+fastapi==0.168.0
+uvicorn==0.56.0

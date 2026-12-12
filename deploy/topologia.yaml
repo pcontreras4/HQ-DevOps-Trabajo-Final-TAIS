@@ -1,0 +1,45 @@
+# Modelo de topología al estilo de la Fig. 4.6 del capítulo 4 (Weder et al., 2022),
+# inspirado en TOSCA: nodos tipados, propiedades y relaciones hostedOn / connectsTo / dependsOn.
+# La prueba tests/test_topologia.py verifica que sea un grafo acíclico coherente con
+# docker-compose.yml y el Dockerfile.
+version: 1
+nodos:
+  panel_web:
+    tipo: AplicacionWebEstatica
+    propiedades: {ruta: panel/, tecnologia: "HTML + JavaScript"}
+    relaciones:
+      - {connectsTo: api_rest}
+  api_rest:
+    tipo: AplicacionFastAPI
+    propiedades: {puerto: 8000, modulo: api.main:app}
+    relaciones:
+      - {hostedOn: runtime_python}
+      - {dependsOn: nucleo_hqdevops}
+  nucleo_hqdevops:
+    tipo: AplicacionQiskit
+    propiedades: {paquete: hqdevops, qiskit: "2.6.3"}
+    relaciones:
+      - {hostedOn: runtime_python}
+      - {connectsTo: ibm_quantum}
+  runtime_python:
+    tipo: RuntimePython
+    propiedades: {version: "3.12"}
+    relaciones:
+      - {hostedOn: contenedor}
+  contenedor:
+    tipo: ContenedorDocker
+    propiedades: {imagen_base: "python:3.12-slim", servicio_compose: hqdevops}
+    relaciones:
+      - {hostedOn: motor_docker}
+  motor_docker:
+    tipo: MotorDocker
+    propiedades: {}
+    relaciones: []
+  ibm_quantum:
+    tipo: IBMQuantumPlatform
+    propiedades:
+      canal: ibm_quantum_platform
+      equipos: [ibm_fez, ibm_kingston, ibm_marrakesh]
+      token: {secreto: IBM_QUANTUM_TOKEN}       # nunca el valor, solo la referencia
+      instancia: {secreto: IBM_QUANTUM_INSTANCE}
+    relaciones: []
