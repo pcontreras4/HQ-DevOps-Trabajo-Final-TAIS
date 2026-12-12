@@ -1,5 +1,5 @@
 # HQ-DevOps: ciclo de vida DevOps para una aplicación híbrida clásico-cuántica
-
+Demo en clase"
 Trabajo final del curso **Tópicos Avanzados de Ingeniería de Software**. Implementa y hace verificable el ciclo de vida de software cuántico del capítulo 4 de *Quantum Software Engineering* (Weder, Barzen, Leymann y Vietz, 2022) mediante un pipeline DevOps real sobre GitHub Actions.
 
 **Caso de estudio:** asignar uno de dos canales de frecuencia a antenas de una red urbana sintética en Miraflores (Lima) para minimizar la interferencia. El problema es MaxCut ponderado y se resuelve con QAOA en Qiskit.
