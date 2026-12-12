@@ -8,7 +8,15 @@ services:
     ports:
       - "8000:8000"
     volumes:
-      # Las evidencias generadas desde la API se conservan fuera del contenedor.
-      - ./evidencias:/app/evidencias
+      # Volumen con nombre (no un directorio del host): Docker lo inicializa con el
+      # contenido y el dueño de la imagen, de modo que el usuario sin privilegios
+      # del contenedor puede escribir evidencias. Con un bind mount ./evidencias el
+      # directorio pertenece al usuario del host y la API respondía 500 (Permission
+      # denied), defecto detectado por la prueba de humo del pipeline.
+      # Para copiar las evidencias al host: docker compose cp hqdevops:/app/evidencias ./evidencias
+      - evidencias:/app/evidencias
     restart: unless-stopped
     # Sin credenciales de IBM: la API solo ejecuta en simulador (ADR-0003).
+
+volumes:
+  evidencias:
