@@ -19,7 +19,7 @@ Trabajo final del curso **Tópicos Avanzados de Ingeniería de Software**. Imple
 | 3 | Selector de backend, transpilación, deriva y mitigación M3 | Completa |
 | 4 | Pruebas (80, incluida la trazabilidad automática) | Completa |
 | 5 | API REST, Docker, panel web y CI/CD (3 workflows) | Completa |
-| 6 | Resultados en hardware real y anexos | En curso |
+| 6 | Resultados en hardware real y anexos | Completa (v0.5.0 en ibm_kingston) |
 
 ## Documentación
 
@@ -27,8 +27,10 @@ Trabajo final del curso **Tópicos Avanzados de Ingeniería de Software**. Imple
 2. [Arquitectura y diseño](docs/02_arquitectura.md) (4.3.2.3)
 3. [Matriz de trazabilidad cap. 4 ↔ pipeline](docs/03_trazabilidad_cap4_devops.md): las 27 fases del capítulo con su etapa, artefacto, job y evidencia
 4. [Implementación, pruebas y despliegue](docs/04_implementacion.md) (mediciones, estrategia de pruebas, pipeline)
-5. [Registro de decisiones (ADR)](docs/adr/README.md)
-6. [Referencias](docs/referencias.md)
+5. [Resultados y discusión](docs/05_resultados_y_discusion.md) (defecto detectado por el pipeline, AR por escala, amenazas a la validez, cumplimiento de requisitos)
+6. [Anexos](docs/06_anexos.md) (guía de reproducción para el evaluador, versiones, campos de la evidencia, glosario)
+7. [Registro de decisiones (ADR)](docs/adr/README.md)
+8. [Referencias](docs/referencias.md)
 
 ## Uso rápido
 
