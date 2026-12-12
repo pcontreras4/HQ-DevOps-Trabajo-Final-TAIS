@@ -1,0 +1,315 @@
+{
+  "escala": "release",
+  "num_nodos": 18,
+  "num_aristas": 27,
+  "modelo": {
+    "radio_coordinacion_m": 700.0,
+    "d_ref_m": 250.0,
+    "n_path_loss": 3.0,
+    "peso": "min(1, (d_ref/d)^n), 3 decimales",
+    "adr": "docs/adr/0002-modelo-de-interferencia.md"
+  },
+  "nodos": [
+    {
+      "indice": 0,
+      "id": "A01",
+      "referencia": "Parque Kennedy",
+      "lat": -12.1211,
+      "lon": -77.0297
+    },
+    {
+      "indice": 1,
+      "id": "A02",
+      "referencia": "Av. Ricardo Palma y Av. Arequipa",
+      "lat": -12.1185,
+      "lon": -77.0318
+    },
+    {
+      "indice": 2,
+      "id": "A03",
+      "referencia": "Av. José Larco y Av. Benavides",
+      "lat": -12.1262,
+      "lon": -77.029
+    },
+    {
+      "indice": 3,
+      "id": "A04",
+      "referencia": "Av. Petit Thouars y Av. Ricardo Palma",
+      "lat": -12.1184,
+      "lon": -77.027
+    },
+    {
+      "indice": 4,
+      "id": "A05",
+      "referencia": "Calle Berlín",
+      "lat": -12.1238,
+      "lon": -77.033
+    },
+    {
+      "indice": 5,
+      "id": "A06",
+      "referencia": "Av. Angamos y Av. Arequipa",
+      "lat": -12.1132,
+      "lon": -77.0302
+    },
+    {
+      "indice": 6,
+      "id": "A07",
+      "referencia": "Parque del Amor",
+      "lat": -12.1264,
+      "lon": -77.0372
+    },
+    {
+      "indice": 7,
+      "id": "A08",
+      "referencia": "Malecón Balta",
+      "lat": -12.129,
+      "lon": -77.0352
+    },
+    {
+      "indice": 8,
+      "id": "A09",
+      "referencia": "Av. Benavides y Av. La Paz",
+      "lat": -12.1265,
+      "lon": -77.0245
+    },
+    {
+      "indice": 9,
+      "id": "A10",
+      "referencia": "Parque Melitón Porras",
+      "lat": -12.1302,
+      "lon": -77.0262
+    },
+    {
+      "indice": 10,
+      "id": "A11",
+      "referencia": "Larcomar",
+      "lat": -12.1319,
+      "lon": -77.0303
+    },
+    {
+      "indice": 11,
+      "id": "A12",
+      "referencia": "Parque Reducto N.° 2",
+      "lat": -12.1295,
+      "lon": -77.0212
+    },
+    {
+      "indice": 12,
+      "id": "A13",
+      "referencia": "Huaca Pucllana",
+      "lat": -12.1105,
+      "lon": -77.0336
+    },
+    {
+      "indice": 13,
+      "id": "A14",
+      "referencia": "Av. Angamos y Paseo de la República",
+      "lat": -12.1138,
+      "lon": -77.0228
+    },
+    {
+      "indice": 14,
+      "id": "A15",
+      "referencia": "Óvalo Gutiérrez",
+      "lat": -12.1107,
+      "lon": -77.0373
+    },
+    {
+      "indice": 15,
+      "id": "A16",
+      "referencia": "Av. Pardo y Av. Comandante Espinar",
+      "lat": -12.1153,
+      "lon": -77.0384
+    },
+    {
+      "indice": 16,
+      "id": "A17",
+      "referencia": "Av. Del Ejército y Av. Pardo",
+      "lat": -12.1125,
+      "lon": -77.043
+    },
+    {
+      "indice": 17,
+      "id": "A18",
+      "referencia": "Malecón Cisneros (Parque Grau)",
+      "lat": -12.1197,
+      "lon": -77.0426
+    }
+  ],
+  "aristas": [
+    {
+      "u": 0,
+      "v": 1,
+      "distancia_m": 368.4,
+      "peso": 0.313
+    },
+    {
+      "u": 0,
+      "v": 2,
+      "distancia_m": 572.2,
+      "peso": 0.083
+    },
+    {
+      "u": 0,
+      "v": 3,
+      "distancia_m": 419.9,
+      "peso": 0.211
+    },
+    {
+      "u": 0,
+      "v": 4,
+      "distancia_m": 467.8,
+      "peso": 0.153
+    },
+    {
+      "u": 1,
+      "v": 3,
+      "distancia_m": 522.0,
+      "peso": 0.11
+    },
+    {
+      "u": 1,
+      "v": 4,
+      "distancia_m": 603.6,
+      "peso": 0.071
+    },
+    {
+      "u": 1,
+      "v": 5,
+      "distancia_m": 614.5,
+      "peso": 0.067
+    },
+    {
+      "u": 2,
+      "v": 4,
+      "distancia_m": 510.2,
+      "peso": 0.118
+    },
+    {
+      "u": 2,
+      "v": 8,
+      "distancia_m": 490.3,
+      "peso": 0.133
+    },
+    {
+      "u": 2,
+      "v": 9,
+      "distancia_m": 539.0,
+      "peso": 0.1
+    },
+    {
+      "u": 2,
+      "v": 10,
+      "distancia_m": 649.4,
+      "peso": 0.057
+    },
+    {
+      "u": 3,
+      "v": 5,
+      "distancia_m": 674.8,
+      "peso": 0.051
+    },
+    {
+      "u": 3,
+      "v": 13,
+      "distancia_m": 685.7,
+      "peso": 0.048
+    },
+    {
+      "u": 4,
+      "v": 6,
+      "distancia_m": 540.4,
+      "peso": 0.099
+    },
+    {
+      "u": 4,
+      "v": 7,
+      "distancia_m": 625.7,
+      "peso": 0.064
+    },
+    {
+      "u": 5,
+      "v": 12,
+      "distancia_m": 476.2,
+      "peso": 0.145
+    },
+    {
+      "u": 6,
+      "v": 7,
+      "distancia_m": 361.7,
+      "peso": 0.33
+    },
+    {
+      "u": 7,
+      "v": 10,
+      "distancia_m": 622.7,
+      "peso": 0.065
+    },
+    {
+      "u": 8,
+      "v": 9,
+      "distancia_m": 451.0,
+      "peso": 0.17
+    },
+    {
+      "u": 8,
+      "v": 11,
+      "distancia_m": 489.9,
+      "peso": 0.133
+    },
+    {
+      "u": 9,
+      "v": 10,
+      "distancia_m": 484.1,
+      "peso": 0.138
+    },
+    {
+      "u": 9,
+      "v": 11,
+      "distancia_m": 549.1,
+      "peso": 0.094
+    },
+    {
+      "u": 12,
+      "v": 14,
+      "distancia_m": 402.9,
+      "peso": 0.239
+    },
+    {
+      "u": 14,
+      "v": 15,
+      "distancia_m": 525.3,
+      "peso": 0.108
+    },
+    {
+      "u": 14,
+      "v": 16,
+      "distancia_m": 651.2,
+      "peso": 0.057
+    },
+    {
+      "u": 15,
+      "v": 16,
+      "distancia_m": 589.1,
+      "peso": 0.076
+    },
+    {
+      "u": 15,
+      "v": 17,
+      "distancia_m": 669.2,
+      "peso": 0.052
+    }
+  ],
+  "peso_total": 3.285,
+  "referencia_clasica": {
+    "metodo": "fuerza bruta exhaustiva (2^(n-1) asignaciones)",
+    "corte_maximo": 2.674,
+    "interferencia_minima": 0.611,
+    "soluciones_optimas": [
+      "011100100011100100",
+      "100011011100011011"
+    ],
+    "nota_bits": "bit k de la cadena = canal del nodo k (0=A, 1=B); nodo 0 a la izquierda"
+  }
+}

@@ -1,0 +1,26 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+*.egg-info/
+dist/
+build/
+
+# Secretos: nunca versionar credenciales de IBM Quantum (ADR-0008, RNF-07)
+.env
+.env.*
+!.env.ejemplo
+qiskit-ibm.json
+
+# Sistema
+.DS_Store
+.idea/
+.vscode/
+
+# Evidencias locales de desarrollo (las del pipeline se publican como artefactos)
+evidencias/local/

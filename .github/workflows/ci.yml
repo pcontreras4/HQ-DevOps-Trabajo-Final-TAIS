@@ -1,0 +1,26 @@
+# Workflow por commit (ADR-0003). Fase 1: solo verifica la integridad del caso de estudio.
+# Las fases 2 a 5 añaden pruebas, QAOA en simulador, selector, deriva y Docker.
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verificar-caso:
+    name: Verificar caso de estudio (RNF-06)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Regenerar data/ y comparar byte a byte
+        run: python scripts/generar_caso.py --verificar
+      - name: Comprobar sumas SHA-256
+        run: sha256sum --check data/SHA256SUMS

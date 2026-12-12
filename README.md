@@ -1,0 +1,53 @@
+# HQ-DevOps: ciclo de vida DevOps para una aplicación híbrida clásico-cuántica
+
+Trabajo final del curso **Tópicos Avanzados de Ingeniería de Software**. Implementa y hace verificable el ciclo de vida de software cuántico del capítulo 4 de *Quantum Software Engineering* (Weder, Barzen, Leymann y Vietz, 2022) mediante un pipeline DevOps real sobre GitHub Actions.
+
+**Caso de estudio:** asignar uno de dos canales de frecuencia a antenas de una red urbana sintética en Miraflores (Lima) para minimizar la interferencia. El problema es MaxCut ponderado y se resuelve con QAOA en Qiskit.
+
+| Escala | Antenas (qubits) | Dónde se ejecuta | Cuándo |
+|---|---|---|---|
+| CI | 5 | Simulador ideal; se compara con el óptimo exacto | Cada commit |
+| Demo | 10 | Simulador con ruido de un equipo Heron (FakeBackend) | Cada commit |
+| Release | 18 | Hardware IBM real (ibm_fez, ibm_kingston o ibm_marrakesh, según el selector) | Solo al publicar un tag `v*` |
+
+## Estado del proyecto
+
+| Fase | Contenido | Estado |
+|---|---|---|
+| 1 | Requisitos, arquitectura, ADR, matriz cap. 4 ↔ DevOps, caso de estudio | Completa |
+| 2 | Núcleo QAOA/MaxCut | Pendiente |
+| 3 | Selector de backend y transpilación | Pendiente |
+| 4 | Pruebas | Pendiente |
+| 5 | API REST, Docker, panel web y CI/CD completo | Pendiente |
+| 6 | Resultados y anexos | Pendiente |
+
+## Documentación
+
+1. [Requisitos medibles](docs/01_requisitos.md) (cap. 4, 4.3.2.1)
+2. [Arquitectura y diseño](docs/02_arquitectura.md) (4.3.2.3)
+3. [Matriz de trazabilidad cap. 4 ↔ pipeline](docs/03_trazabilidad_cap4_devops.md): las 27 fases del capítulo con su etapa, artefacto, job y evidencia
+4. [Registro de decisiones (ADR)](docs/adr/README.md)
+5. [Referencias](docs/referencias.md)
+
+## Verificar el caso de estudio
+
+Los datos de `data/` se generan de forma determinista y solo con la biblioteca estándar de Python:
+
+```bash
+python3 scripts/generar_caso.py --verificar   # regenera y compara byte a byte
+sha256sum --check data/SHA256SUMS             # en macOS: shasum -a 256 -c data/SHA256SUMS
+```
+
+Cada archivo `data/caso_*.json` incluye el óptimo exacto calculado por fuerza bruta, que sirve de referencia para medir el *approximation ratio* de QAOA.
+
+| Escala | Nodos | Aristas | Peso total | Corte máximo | Interferencia mínima |
+|---|---|---|---|---|---|
+| CI | 5 | 7 | 1,059 | 0,796 | 0,263 |
+| Demo | 10 | 15 | 2,073 | 1,646 | 0,427 |
+| Release | 18 | 27 | 3,285 | 2,674 | 0,611 |
+
+> Los sitios son sintéticos: están junto a lugares públicos de Miraflores para que las distancias sean realistas, pero no son antenas reales de ningún operador.
+
+## Credenciales de IBM Quantum
+
+El pipeline lee el token y el CRN de la instancia desde los *secrets* del repositorio `IBM_QUANTUM_TOKEN` e `IBM_QUANTUM_INSTANCE`. Nunca se escriben en el código, la imagen Docker ni las evidencias.

@@ -1,0 +1,104 @@
+{
+  "escala": "ci",
+  "num_nodos": 5,
+  "num_aristas": 7,
+  "modelo": {
+    "radio_coordinacion_m": 700.0,
+    "d_ref_m": 250.0,
+    "n_path_loss": 3.0,
+    "peso": "min(1, (d_ref/d)^n), 3 decimales",
+    "adr": "docs/adr/0002-modelo-de-interferencia.md"
+  },
+  "nodos": [
+    {
+      "indice": 0,
+      "id": "A01",
+      "referencia": "Parque Kennedy",
+      "lat": -12.1211,
+      "lon": -77.0297
+    },
+    {
+      "indice": 1,
+      "id": "A02",
+      "referencia": "Av. Ricardo Palma y Av. Arequipa",
+      "lat": -12.1185,
+      "lon": -77.0318
+    },
+    {
+      "indice": 2,
+      "id": "A03",
+      "referencia": "Av. José Larco y Av. Benavides",
+      "lat": -12.1262,
+      "lon": -77.029
+    },
+    {
+      "indice": 3,
+      "id": "A04",
+      "referencia": "Av. Petit Thouars y Av. Ricardo Palma",
+      "lat": -12.1184,
+      "lon": -77.027
+    },
+    {
+      "indice": 4,
+      "id": "A05",
+      "referencia": "Calle Berlín",
+      "lat": -12.1238,
+      "lon": -77.033
+    }
+  ],
+  "aristas": [
+    {
+      "u": 0,
+      "v": 1,
+      "distancia_m": 368.4,
+      "peso": 0.313
+    },
+    {
+      "u": 0,
+      "v": 2,
+      "distancia_m": 572.2,
+      "peso": 0.083
+    },
+    {
+      "u": 0,
+      "v": 3,
+      "distancia_m": 419.9,
+      "peso": 0.211
+    },
+    {
+      "u": 0,
+      "v": 4,
+      "distancia_m": 467.8,
+      "peso": 0.153
+    },
+    {
+      "u": 1,
+      "v": 3,
+      "distancia_m": 522.0,
+      "peso": 0.11
+    },
+    {
+      "u": 1,
+      "v": 4,
+      "distancia_m": 603.6,
+      "peso": 0.071
+    },
+    {
+      "u": 2,
+      "v": 4,
+      "distancia_m": 510.2,
+      "peso": 0.118
+    }
+  ],
+  "peso_total": 1.059,
+  "referencia_clasica": {
+    "metodo": "fuerza bruta exhaustiva (2^(n-1) asignaciones)",
+    "corte_maximo": 0.796,
+    "interferencia_minima": 0.263,
+    "soluciones_optimas": [
+      "01110",
+      "10001"
+    ],
+    "nota_bits": "bit k de la cadena = canal del nodo k (0=A, 1=B); nodo 0 a la izquierda"
+  }
+}
